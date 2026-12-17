@@ -12,6 +12,7 @@ def validate_name(name: str) -> tuple[bool, str]:
         return False, "Invalid name: numbers or special characters are not allowed."
     return True, f"Locked in 🚀: {cleaned.title()}"
 
+
 def validate_mark(mark_text: str) -> tuple[bool, float | None, str]:
     cleaned = mark_text.strip()
     if not cleaned:
@@ -26,7 +27,7 @@ def validate_mark(mark_text: str) -> tuple[bool, float | None, str]:
 
 
 def get_grade_and_feedback(mark: float) -> tuple[str, str, str]:
-    if mark>100:
+    if mark > 100:
         return " ", "Enter valid mark", "error"
     elif mark >= 90:
         return "A", "💃🕺Rakita Rakita Rakita", "success"
@@ -38,6 +39,7 @@ def get_grade_and_feedback(mark: float) -> tuple[str, str, str]:
         return "D", "💪Ethir neechaladi", "warning"
     else:
         return "E", "🐚 Oothungada sangu", "error"
+
 
 def show_grade_banner(mark: float, label_prefix: str = "Grade") -> None:
     grade, comment, level = get_grade_and_feedback(mark)
@@ -90,11 +92,13 @@ with col_left:
         st.error(mark_message)
 
     # Live preview after getting slider input
-    #show_grade_banner(mark, label_prefix="Preview Grade")
+    # show_grade_banner(mark, label_prefix="Preview Grade")
 
     btn_col1, btn_col2 = st.columns(2)
     with btn_col1:
-        get_grade_clicked = st.button("Get your grade", type="primary", use_container_width=True)
+        get_grade_clicked = st.button(
+            "Get your grade", type="primary", use_container_width=True
+        )
     with btn_col2:
         exit_clicked = st.button("Exit", use_container_width=True)
 
@@ -105,20 +109,22 @@ with col_left:
 
     if get_grade_clicked:
         if not is_name_valid:
-           st.error("Cannot record student: fix the student name error first.")
+            st.error("Cannot record student: fix the student name error first.")
         elif not is_mark_valid or mark is None:
             st.error("Invalid mark: Marks must be a valid number between 0 and 100.")
         else:
             show_grade_banner(mark, label_prefix="Calculated Grade")
             grade, comment, _ = get_grade_and_feedback(mark)
-            st.session_state["students"].append({
-            "name": raw_name.strip().upper(),
-            "mark": float(mark),
-            "grade": grade,
-            "comments": comment,
-             })
+            st.session_state["students"].append(
+                {
+                    "name": raw_name.strip().upper(),
+                    "mark": float(mark),
+                    "grade": grade,
+                    "comments": comment,
+                }
+            )
             st.success(f"Saved {raw_name.strip().upper()} and updated rankings.")
-                
+
 
 with col_right:
     st.subheader("2. Class Summary & Ranked Leaderboard")
@@ -126,7 +132,9 @@ with col_right:
 
     students = st.session_state["students"]
     if not students:
-        st.info("No student records added yet. Enter a name and mark, then click **Get your grade**.")
+        st.info(
+            "No student records added yet. Enter a name and mark, then click **Get your grade**."
+        )
     else:
         ranked_students = sorted(students, key=lambda item: item["mark"], reverse=True)
         df = pd.DataFrame(ranked_students)[["name", "mark", "grade", "comments"]]
@@ -135,5 +143,4 @@ with col_right:
         m1.metric("Class Average", f"{df['mark'].mean():.2f}")
         m2.metric("Highest Mark", f"{df['mark'].max():.2f}")
         m3.metric("Lowest Mark", f"{df['mark'].min():.2f}")
-
         st.dataframe(df, use_container_width=True, hide_index=True)
