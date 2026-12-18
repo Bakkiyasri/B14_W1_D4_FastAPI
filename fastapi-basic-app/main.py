@@ -28,7 +28,8 @@ def greet_user(
         "name": name,
         "excited": excited,
         "greeting": f"Hello, {name}{punctuation}",
-    } 
+    }
+
 
 """""
 OUTPUT:
@@ -47,4 +48,4 @@ def read_root():
 def greet_user() excited:
     5.  http://127.0.0.1:8000/greet/Bakki?excited=true
     6. http://127.0.0.1:8000/greet/Bakki?excited=true
-"""""
+""" ""
